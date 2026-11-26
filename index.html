@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Файлы Эпштейна — WebApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --spring: cubic-bezier(0.2, 0.9, 0.25, 1);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg: #111318;
+      --surface-1: #191c22;
+      --surface-2: #21252d;
+      --surface-3: #2a2f3a;
+      --outline: rgba(255, 255, 255, 0.08);
+      --text: #e3e7ef;
+      --text-muted: #9aa3b2;
+      --primary: #8fb8a8;
+      --primary-on: #0f261e;
+      --primary-container: #223b32;
+      --primary-container-on: #bfe5d6;
+      --secondary-container: #252b36;
+      --accent-gold: #dfc07c;
+      --success: #79c78f;
+      --success-bg: rgba(121, 199, 143, 0.16);
+      --success-on: #0b2914;
+      --danger: #e58383;
+      --danger-bg: rgba(229, 131, 131, 0.16);
+      --danger-on: #3b0d0d;
+      --warning: #e5c07b;
+      --warning-bg: rgba(229, 192, 123, 0.16);
+      --card-grad: linear-gradient(135deg, #1d2724 0%, #182028 55%, #23202a 100%);
+      --nav-bg: rgba(25, 28, 34, 0.88);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="amoled"] {
+      --bg: #000000;
+      --surface-1: #0c0d10;
+      --surface-2: #15171c;
+      --surface-3: #1e2128;
+      --outline: rgba(255, 255, 255, 0.1);
+      --text: #f0f2f5;
+      --text-muted: #8a92a1;
+      --primary: #8fb8a8;
+      --primary-on: #0a1f18;
+      --primary-container: #182d25;
+      --primary-container-on: #bfe5d6;
+      --secondary-container: #161920;
+      --accent-gold: #dfc07c;
+      --success: #79c78f;
+      --success-bg: rgba(121, 199, 143, 0.16);
+      --success-on: #0b2914;
+      --danger: #e58383;
+      --danger-bg: rgba(229, 131, 131, 0.16);
+      --danger-on: #3b0d0d;
+      --warning: #e5c07b;
+      --warning-bg: rgba(229, 192, 123, 0.16);
+      --card-grad: linear-gradient(135deg, #101916 0%, #0d1218 55%, #16141c 100%);
+      --nav-bg: rgba(10, 11, 14, 0.92);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f4;
+      --surface-1: #ffffff;
+      --surface-2: #eaeeea;
+      --surface-3: #dfe5df;
+      --outline: rgba(15, 23, 42, 0.08);
+      --text: #181c1a;
+      --text-muted: #5c6560;
+      --primary: #2f6b57;
+      --primary-on: #ffffff;
+      --primary-container: #cde8dc;
+      --primary-container-on: #0c2b20;
+      --secondary-container: #e3e9e5;
+      --accent-gold: #8c671c;
+      --success: #257a42;
+      --success-bg: rgba(37, 122, 66, 0.12);
+      --success-on: #ffffff;
+      --danger: #b83838;
+      --danger-bg: rgba(184, 56, 56, 0.12);
+      --danger-on: #ffffff;
+      --warning: #9c6f19;
+      --warning-bg: rgba(156, 111, 25, 0.14);
+      --card-grad: linear-gradient(135deg, #21362f 0%, #1d2833 60%, #2a2634 100%);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(92px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--outline);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+    .status-dot.maint { background: var(--warning); }
+    .status-dot.bad { background: var(--danger); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--outline);
+      background: var(--surface-1);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.active {
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+      border-color: transparent;
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 16px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: viewIn 0.3s var(--spring);
+    }
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .m3-card {
+      background: var(--surface-1);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--outline);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip.success { background: var(--success-bg); color: var(--success); border-color: transparent; }
+    .chip.danger { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+    .chip.warning { background: var(--warning-bg); color: var(--warning); border-color: transparent; }
+
+    /* Bank Card */
+    .bank-card {
+      background: var(--card-grad);
+      color: #f4f7f5;
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bank-card::after {
+      content: '';
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -70px;
+      top: -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(143, 184, 168, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .bank-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .bank-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .balance-value {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .balance-currency {
+      font-size: 14px;
+      font-weight: 600;
+      color: #dfc07c;
+    }
+
+    .card-number-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-number-text {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+
+    .copy-pill {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.18s var(--spring), background-color 0.2s ease;
+    }
+    .copy-pill:active { transform: scale(0.94); }
+
+    /* Action Grid */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action-tile {
+      border: 1px solid var(--outline);
+      background: var(--surface-1);
+      color: var(--text);
+      border-radius: var(--radius-lg);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+    }
+    .action-tile:active { transform: scale(0.95); }
+    .action-tile.primary {
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+      border-color: transparent;
+    }
+
+    .tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+    }
+    .action-tile.primary .tile-icon {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s var(--spring), opacity 0.2s ease, background-color 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-on); }
+    .btn-tonal { background: var(--secondary-container); color: var(--text); }
+    .btn-success { background: var(--success); color: var(--success-on); }
+    .btn-danger { background: var(--danger); color: var(--danger-on); }
+    .btn-soft-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-soft-success { background: var(--success-bg); color: var(--success); }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 8px 14px; font-size: 12px; }
+
+    /* Farm Banner */
+    .farm-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .farm-info h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .farm-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* List items */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+    }
+
+    .list-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .row-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .row-comment {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface-3);
+      padding: 6px 10px;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: inline-block;
+    }
+
+    .amount-pos { color: var(--success); font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .amount-neg { color: var(--danger); font-weight: 700; font-size: 14px; white-space: nowrap; }
+
+    /* Inputs */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid var(--outline);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--primary);
+    }
+    .textarea { resize: vertical; min-height: 88px; }
+
+    /* Updates styling */
+    .update-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .update-body blockquote {
+      margin: 10px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--primary);
+      background: var(--surface-2);
+      border-radius: 0 12px 12px 0;
+      color: var(--text-muted);
+    }
+    .spoiler {
+      background: var(--surface-3);
+      color: transparent;
+      border-radius: 6px;
+      padding: 1px 6px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      user-select: none;
+    }
+    .spoiler.revealed {
+      color: var(--text);
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-3);
+      border: 1px solid var(--outline);
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+      flex-shrink: 0;
+    }
+    .switch.on {
+      background: var(--primary);
+      border-color: transparent;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.25s var(--spring);
+    }
+    .switch.on::after {
+      transform: translateX(20px);
+    }
+
+    /* Segmented theme selector */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--outline);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .seg-btn.active {
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 8px 12px calc(10px + var(--safe-bottom));
+      pointer-events: none;
+    }
+    .bottom-nav-inner {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 520px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-xl);
+      padding: 6px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--spring);
+    }
+    .nav-item:active { transform: scale(0.94); }
+    .nav-item.active {
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface-1);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      animation: sheetUp 0.28s var(--spring);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 80;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--outline);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s var(--spring);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Maintenance Overlay */
+    .maint-banner {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .maint-banner.show { display: flex; }
+
+    .friend-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .friend-chip {
+      border: 1px solid var(--outline);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .friend-chip.selected {
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+      border-color: transparent;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Auth Screen */
+    .auth-screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      animation: viewIn 0.3s var(--spring);
+    }
+    .auth-screen.active {
+      display: flex;
+    }
+    .auth-card {
+      width: 100%;
+      background: var(--surface-1);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-xl);
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .auth-logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      background: var(--primary-container);
+      color: var(--primary-container-on);
+      display: grid;
+      place-items: center;
+    }
+    .auth-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    .auth-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 0 0 22px;
+    }
+    .tg-login-btn {
+      width: 100%;
+      background: #2aabee;
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.2s var(--spring), opacity 0.2s ease;
+    }
+    .tg-login-btn:active { transform: scale(0.97); }
+    .tg-login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-server-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--outline);
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"></path>
+            <path d="M12 22V12"></path>
+            <path d="M21 7l-9 5-9-5"></path>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title">Файлы Эпштейна</div>
+          <div class="brand-sub">
+            <span id="topStatusDot" class="status-dot"></span>
+            <span id="topUserBadge">Не авторизован</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+
+        <button class="icon-btn" id="btnQuickTheme" title="Сменить тему" aria-label="Сменить тему">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Auth Gate -->
+    <section id="authScreen" class="auth-screen active">
+      <div class="auth-card">
+        <div class="auth-logo" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"></path>
+            <path d="M12 22V12"></path>
+            <path d="M21 7l-9 5-9-5"></path>
+          </svg>
+        </div>
+        <h1 class="auth-title">Вход через Telegram</h1>
+        <p class="auth-desc">
+          Нажмите кнопку ниже — официальный аккаунт Telegram отправит вам запрос на подтверждение входа. Доступ открыт только участникам сообщества.
+        </p>
+        <button class="tg-login-btn" id="btnTgLogin">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span>Войти через Telegram</span>
+        </button>
+
+        <div class="auth-server-box">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="authServerUrlInput">Сервер Redmi Note 9 (HTTPS Cloudflare Tunnel)</label>
+            <input type="url" id="authServerUrlInput" class="input" placeholder="https://your-tunnel.trycloudflare.com" />
+          </div>
+          <button class="btn btn-tonal btn-full btn-sm" id="btnAuthSaveServer">Сохранить адрес сервера</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-content" id="mainContent" style="display:none;">
+      <!-- Maintenance notice -->
+      <div id="maintBanner" class="maint-banner">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+        </svg>
+        <span>Включены технические работы. Операции для обычных пользователей ограничены.</span>
+      </div>
+
+      <!-- VIEW 1: BANK & HOME -->
+      <section id="view-bank" class="view active">
+        <div class="bank-card">
+          <div class="bank-card-top">
+            <span class="bank-label">FEBank • Карта сообщества</span>
+            <span class="chip" style="background:rgba(255,255,255,0.12); color:#fff; border:none;">
+              <span id="cardOwnerLabel">—</span>
+            </span>
+          </div>
+          <div class="balance-row">
+            <span class="balance-value" id="balanceValue">0</span>
+            <span class="balance-currency">FECoins</span>
+          </div>
+          <div class="card-number-row">
+            <span class="card-number-text" id="cardNumberText">Нет карты</span>
+            <button class="copy-pill" id="btnCopyCard">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Скопировать
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <button class="action-tile primary" id="btnOpenTransfer">
+            <div class="tile-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </div>
+            <span>Перевести</span>
+          </button>
+          <button class="action-tile" id="btnFarmAction">
+            <div class="tile-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 4l6 6-10 10H4v-6L14 4z"></path>
+              </svg>
+            </div>
+            <span>Фарм</span>
+          </button>
+          <button class="action-tile" id="btnOpenHistoryModal">
+            <div class="tile-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <span>История</span>
+          </button>
+        </div>
+
+        <!-- Farm Card -->
+        <div class="m3-card">
+          <div class="farm-box">
+            <div class="farm-info">
+              <h3>Добыча FECoins</h3>
+              <p id="farmStatusText">Доступно сейчас • до 500 FECoins за раз</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnFarmCard">Добыть</button>
+          </div>
+        </div>
+
+        <!-- Recent History -->
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Последние операции</div>
+            <span class="chip" id="dailyLimitChip">Лимит: 0 / 5 000</span>
+          </div>
+          <div class="list-stack" id="recentTxList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PROFILE & FRIENDS -->
+      <section id="view-profile" class="view">
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Профиль пользователя</div>
+            <span class="chip success" id="profileTgBadge">@—</span>
+          </div>
+          <div class="list-stack">
+            <div class="list-row">
+              <div class="list-row-left">
+                <div class="avatar-circle" id="profileAvatar">?</div>
+                <div>
+                  <div class="row-title" id="profileDisplayName">—</div>
+                  <div class="row-sub" id="profileCardSub">Карта: —</div>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div class="row-title" id="profileBalanceSub">0 🪙</div>
+                <div class="row-sub" id="profileFriendsCount">Друзей: 0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Incoming Friend Requests -->
+        <div class="m3-card" id="requestsCard">
+          <div class="section-head">
+            <div class="section-title">Заявки в друзья</div>
+            <span class="chip warning" id="reqCountBadge">0</span>
+          </div>
+          <div class="list-stack" id="friendRequestsList"></div>
+        </div>
+
+        <!-- Add Friend -->
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Добавить друга</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="inputAddFriend" class="input" placeholder="Введите @username или имя в боте" />
+            <button class="btn btn-primary" id="btnSendFriendReq">Найти</button>
+          </div>
+        </div>
+
+        <!-- Friends List -->
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Список друзей</div>
+          </div>
+          <div class="list-stack" id="friendsListContainer"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: UPDATES CENTER -->
+      <section id="view-updates" class="view">
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Центр обновлений</div>
+            <span class="chip" id="updTimestamp">Актуально</span>
+          </div>
+          <div class="update-body" id="updatesContent"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SETTINGS & STATUS -->
+      <section id="view-settings" class="view">
+        <!-- Bot Status -->
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Состояние бота</div>
+            <button class="btn btn-tonal btn-sm" id="btnRefreshStatus">Обновить</button>
+          </div>
+          <div class="list-stack">
+            <div class="list-row">
+              <span class="row-title">Состояние</span>
+              <span class="chip success" id="statusStateChip">Отличное</span>
+            </div>
+            <div class="list-row">
+              <span class="row-title">Пинг</span>
+              <span class="row-title" style="font-family:var(--font-mono)" id="statusPingValue">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Настройки аккаунта</div>
+          </div>
+          <div class="list-stack">
+            <div class="list-row">
+              <div>
+                <div class="row-title">Показ баланса в /farm</div>
+                <div class="row-sub">Отображать баланс после добычи в чате</div>
+              </div>
+              <div class="switch on" id="toggleFarmBalance" role="switch" aria-checked="true" tabindex="0"></div>
+            </div>
+            <div class="list-row">
+              <div>
+                <div class="row-title">Номер карты</div>
+                <div class="row-sub" id="settingsCardSub">Нет карты</div>
+              </div>
+              <button class="btn btn-tonal btn-sm" id="btnChangeCard">Сменить</button>
+            </div>
+            <div class="list-row">
+              <div>
+                <div class="row-title">Имя в боте</div>
+                <div class="row-sub">От 3 до 20 символов (раз в 7 дней)</div>
+              </div>
+              <button class="btn btn-tonal btn-sm" id="btnOpenRenameModal">Изменить</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Оформление (Material You)</div>
+          </div>
+          <div class="segmented" id="themeSegmented">
+            <button class="seg-btn active" data-theme-val="dark">Тёмная</button>
+            <button class="seg-btn" data-theme-val="amoled">AMOLED</button>
+            <button class="seg-btn" data-theme-val="light">Светлая</button>
+          </div>
+        </div>
+
+        <!-- Server Config Info -->
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Сервер Redmi Note 9</div>
+            <span class="chip">API</span>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="serverUrlInput">Адрес Python-сервера (Cloudflare Tunnel)</label>
+            <input type="url" id="serverUrlInput" class="input" placeholder="https://api.example.trycloudflare.com" />
+          </div>
+          <button class="btn btn-tonal btn-full btn-sm" id="btnSaveServerUrl">Сохранить адрес сервера</button>
+          <button class="btn btn-soft-danger btn-full btn-sm" id="btnLogout" style="margin-top:10px;">Выйти из аккаунта</button>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ADMIN PANEL -->
+      <section id="view-admin" class="view">
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Админ-панель</div>
+            <span class="chip" id="admStatsChip">Юзеров: 0</span>
+          </div>
+          <div class="list-stack">
+            <div class="list-row">
+              <div>
+                <div class="row-title">Технические работы</div>
+                <div class="row-sub">Блокировка доступа для обычных участников</div>
+              </div>
+              <div class="switch" id="toggleMaintAdmin" role="switch" aria-checked="false" tabindex="0"></div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <button class="btn btn-soft-success btn-sm" id="btnAdmGiveSelf">Выдать себе</button>
+            <button class="btn btn-soft-danger btn-sm" id="btnAdmTakeCoins">Списать коины</button>
+            <button class="btn btn-tonal btn-sm" id="btnAdmEditUpdates">Ред. Новости</button>
+            <button class="btn btn-tonal btn-sm" id="btnAdmBroadcast">Рассылка</button>
+          </div>
+        </div>
+
+        <div class="m3-card">
+          <div class="section-head">
+            <div class="section-title">Участники сообщества</div>
+          </div>
+          <div class="list-stack" id="admUsersList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" style="display:none;" aria-label="Основная навигация">
+      <div class="bottom-nav-inner">
+        <button class="nav-item active" data-target="bank">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>Банк</span>
+        </button>
+        <button class="nav-item" data-target="profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Профиль</span>
+        </button>
+        <button class="nav-item" data-target="updates">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path>
+          </svg>
+          <span>Новости</span>
+        </button>
+        <button class="nav-item" data-target="settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Настройки</span>
+        </button>
+        <button class="nav-item" id="navAdminBtn" data-target="admin" style="display:none;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7l3-7z"></path>
+          </svg>
+          <span>Админ</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Universal Bottom Sheet Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modalTitle">Действие</h3>
+        <button class="icon-btn" id="btnCloseModal" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fe_webapp_session_v2';
+      // При деплое на GitHub Pages сюда можно вписать постоянный HTTPS-адрес туннеля Redmi Note 9
+      const DEFAULT_SERVER_URL = '';
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { theme: 'dark', serverUrl: DEFAULT_SERVER_URL, token: '' };
+      }
+
+      function saveSession() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            serverUrl: state.serverUrl,
+            token: state.token
+          }));
+        } catch (e) {}
+      }
+
+      const saved = loadSession();
+      let state = {
+        theme: saved.theme || 'dark',
+        serverUrl: saved.serverUrl || DEFAULT_SERVER_URL,
+        token: saved.token || '',
+        authenticated: false,
+        isAdmin: false,
+        maintenance: false,
+        pingMs: null,
+        user: null,
+        updatesHtml: '',
+        directory: []
+      };
+
+      let currentTab = 'bank';
+
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        }
+      } catch (e) {}
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function copyText(text) {
+        if (!text || text === 'Нет карты') return showToast('Карта ещё не выпущена');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Номер карты скопирован')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Номер карты скопирован');
+        } catch (e) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        document.querySelectorAll('#themeSegmented .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeVal === theme);
+        });
+        saveSession();
+      }
+
+      function formatTime(ts) {
+        const ms = ts < 1e12 ? ts * 1000 : ts;
+        return new Date(ms).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function openModal(title, htmlContent, onMount) {
+        document.getElementById('modalTitle').textContent = title;
+        const body = document.getElementById('modalBody');
+        body.innerHTML = htmlContent;
+        document.getElementById('modalBackdrop').classList.add('open');
+        if (onMount) onMount(body);
+      }
+
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+
+      function switchTab(target) {
+        currentTab = target;
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${target}`).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => {
+          n.classList.toggle('active', n.dataset.target === target);
+        });
+      }
+
+      function validateHttpsServerUrl(raw) {
+        const clean = (raw || '').trim().replace(/\/+$/, '');
+        if (!clean) return '';
+        if (!clean.startsWith('https://')) {
+          showToast('Укажите HTTPS-адрес туннеля (https://...)');
+          return null;
+        }
+        return clean;
+      }
+
+      async function apiFetch(path, options = {}) {
+        if (!state.serverUrl || !state.serverUrl.startsWith('https://')) {
+          throw new Error('Сервер Redmi Note 9 не подключён');
+        }
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+        if (state.token) {
+          headers['Authorization'] = `Bearer ${state.token}`;
+        }
+        const t0 = performance.now();
+        const resp = await fetch(`${state.serverUrl}${path}`, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body ? JSON.stringify(options.body) : undefined
+        });
+        state.pingMs = Math.round(performance.now() - t0);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          if (resp.status === 401) {
+            state.token = '';
+            state.authenticated = false;
+            saveSession();
+            renderAuthState();
+          }
+          throw new Error(data.error || `Ошибка сервера (${resp.status})`);
+        }
+        return data;
+      }
+
+      function applyServerPayload(data) {
+        if (!data || !data.user) return;
+        state.authenticated = true;
+        state.user = data.user;
+        state.isAdmin = Boolean(data.isAdmin);
+        state.maintenance = Boolean(data.maintenance);
+        if (typeof data.updatesHtml === 'string') state.updatesHtml = data.updatesHtml;
+        if (Array.isArray(data.directory)) state.directory = data.directory;
+        if (data.token) state.token = data.token;
+        saveSession();
+        renderAuthState();
+        renderAll();
+      }
+
+      function renderAuthState() {
+        const authEl = document.getElementById('authScreen');
+        const mainEl = document.getElementById('mainContent');
+        const navEl = document.getElementById('bottomNav');
+        document.getElementById('authServerUrlInput').value = state.serverUrl || '';
+        document.getElementById('serverUrlInput').value = state.serverUrl || '';
+
+        if (state.authenticated && state.user) {
+          authEl.classList.remove('active');
+          mainEl.style.display = 'flex';
+          navEl.style.display = 'flex';
+        } else {
+          authEl.classList.add('active');
+          mainEl.style.display = 'none';
+          navEl.style.display = 'none';
+          document.getElementById('topUserBadge').textContent = 'Требуется вход';
+          document.getElementById('topStatusDot').className = 'status-dot';
+        }
+      }
+
+      async function syncProfile() {
+        const data = await apiFetch('/api/me');
+        applyServerPayload(data);
+      }
+
+      async function tryInitialAuth() {
+        if (!state.serverUrl || !state.serverUrl.startsWith('https://')) {
+          renderAuthState();
+          return;
+        }
+
+        // 1. Вход через Telegram Mini App (initData)
+        const tgInitData = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+        if (tgInitData) {
+          try {
+            const data = await apiFetch('/api/auth/webapp', {
+              method: 'POST',
+              body: { initData: tgInitData }
+            });
+            applyServerPayload(data);
+            return;
+          } catch (e) {
+            showToast(e.message);
+          }
+        }
+
+        // 2. Callback от официального Telegram OAuth (oauth.telegram.org)
+        const hash = window.location.hash || '';
+        if (hash.includes('tgAuthResult=')) {
+          try {
+            const b64 = hash.split('tgAuthResult=')[1].split('&')[0];
+            const authData = JSON.parse(atob(b64));
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            const data = await apiFetch('/api/auth/telegram', {
+              method: 'POST',
+              body: authData
+            });
+            applyServerPayload(data);
+            showToast('Вход через Telegram выполнен');
+            return;
+          } catch (e) {
+            showToast(e.message || 'Ошибка подтверждения Telegram');
+          }
+        }
+
+        // 3. Проверка сохранённой сессии
+        if (state.token) {
+          try {
+            await syncProfile();
+            return;
+          } catch (e) {
+            // токен истёк
+          }
+        }
+
+        renderAuthState();
+      }
+
+      async function startTelegramLogin() {
+        if (!state.serverUrl || !state.serverUrl.startsWith('https://')) {
+          showToast('Сначала укажите HTTPS-адрес сервера Redmi Note 9');
+          return;
+        }
+
+        const btn = document.getElementById('btnTgLogin');
+        btn.disabled = true;
+        try {
+          const tgInitData = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+          if (tgInitData) {
+            const data = await apiFetch('/api/auth/webapp', {
+              method: 'POST',
+              body: { initData: tgInitData }
+            });
+            applyServerPayload(data);
+            showToast('Вход выполнен');
+            return;
+          }
+
+          // Получаем публичный bot_id с сервера Redmi Note 9 (никаких секретов на GitHub)
+          const cfg = await apiFetch('/api/config');
+          if (!cfg.bot_id) {
+            throw new Error('Сервер не вернул bot_id');
+          }
+          const origin = encodeURIComponent(window.location.origin);
+          const returnTo = encodeURIComponent(window.location.href.split('#')[0]);
+          const oauthUrl = `https://oauth.telegram.org/auth?bot_id=${encodeURIComponent(cfg.bot_id)}&origin=${origin}&request_access=write&return_to=${returnTo}`;
+          window.location.href = oauthUrl;
+        } catch (e) {
+          showToast(e.message || 'Не удалось связаться с сервером');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function renderTransactions(container, list) {
+        if (!list || !list.length) {
+          container.innerHTML = '<div class="row-sub">Операций пока нет</div>';
+          return;
+        }
+        container.innerHTML = list.map((tx, idx) => {
+          const isPlus = tx.type === 'farm' || tx.type === 'in' || tx.type === 'admin_add';
+          const sign = isPlus ? '+' : '-';
+          const cls = isPlus ? 'amount-pos' : 'amount-neg';
+          const title = tx.type === 'farm' ? 'Добыча /farm' :
+                        tx.type === 'in' ? `От: ${tx.counterpart_name || 'Участник'}` :
+                        tx.type === 'out' ? `Кому: ${tx.counterpart_name || 'Участник'}` :
+                        tx.type === 'admin_add' ? 'Начисление админа' : 'Списание админа';
+          const commentHtml = tx.comment ? `<div class="row-comment">${escapeHtml(tx.comment)}</div>` : '';
+          const replyBtn = (tx.type === 'in' && tx.counterpart_id && !tx.replied)
+            ? `<button class="btn btn-tonal btn-sm" style="margin-top:6px" data-reply-idx="${idx}">Ответить</button>`
+            : '';
+          return `
+            <div class="list-row" style="align-items:flex-start;">
+              <div style="min-width:0">
+                <div class="row-title">${escapeHtml(title)}</div>
+                <div class="row-sub">${formatTime(tx.created_at || Date.now())}</div>
+                ${commentHtml}
+                ${replyBtn}
+              </div>
+              <div class="${cls}">${sign}${tx.amount} 🪙</div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-reply-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tx = list[Number(btn.dataset.replyIdx)];
+            if (!tx) return;
+            openModal('Ответ на перевод', `
+              <div class="field">
+                <label>Получатель: ${escapeHtml(tx.counterpart_name || '')}</label>
+                <input type="text" id="replyCommentInput" class="input" placeholder="Например: Спасибо!" maxlength="120" />
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-soft-danger" id="btnCancelReply">Отмена</button>
+                <button class="btn btn-success" id="btnSendReply">Отправить</button>
+              </div>
+            `, (modal) => {
+              modal.querySelector('#btnCancelReply').addEventListener('click', closeModal);
+              modal.querySelector('#btnSendReply').addEventListener('click', async () => {
+                const txt = modal.querySelector('#replyCommentInput').value.trim();
+                if (!txt) return showToast('Введите текст ответа');
+                try {
+                  const res = await apiFetch('/api/transfer/reply', {
+                    method: 'POST',
+                    body: { target_id: tx.counterpart_id, comment: txt }
+                  });
+                  applyServerPayload(res);
+                  closeModal();
+                  showToast('Ответ отправлен');
+                } catch (e) {
+                  showToast(e.message);
+                }
+              });
+            });
+          });
+        });
+      }
+
+      function updateFarmTimer() {
+        if (!state.user) return;
+        const lastFarmMs = (state.user.last_farm || 0) * 1000;
+        const diff = (Date.now() - lastFarmMs) / 1000;
+        const txt = document.getElementById('farmStatusText');
+        const btn = document.getElementById('btnFarmCard');
+        if (state.user.last_farm > 0 && diff < 3600) {
+          const mins = Math.ceil((3600 - diff) / 60);
+          txt.textContent = `Кулдаун: подождите ещё ${mins} мин.`;
+          btn.disabled = true;
+          btn.textContent = `${mins} мин`;
+        } else {
+          txt.textContent = 'Доступно сейчас • до 500 FECoins за раз';
+          btn.disabled = false;
+          btn.textContent = 'Добыть';
+        }
+      }
+
+      function renderAll() {
+        if (!state.user) return;
+        const u = state.user;
+
+        document.getElementById('topUserBadge').textContent = state.isAdmin ? `${u.username} • Админ` : `${u.username} • Участник`;
+        document.getElementById('navAdminBtn').style.display = state.isAdmin ? 'flex' : 'none';
+        if (!state.isAdmin && currentTab === 'admin') switchTab('bank');
+
+        document.getElementById('maintBanner').classList.toggle('show', state.maintenance);
+        const topDot = document.getElementById('topStatusDot');
+        topDot.className = 'status-dot' + (state.maintenance ? ' maint' : (state.pingMs && state.pingMs >= 750) ? ' bad' : '');
+
+        const cardText = u.card_number || 'Нет карты';
+        document.getElementById('cardOwnerLabel').textContent = u.username;
+        document.getElementById('balanceValue').textContent = Number(u.balance || 0).toLocaleString('ru-RU');
+        document.getElementById('cardNumberText').textContent = cardText;
+        document.getElementById('dailyLimitChip').textContent = `Лимит: ${u.daily_transferred || 0} / ${u.daily_limit || 5000}`;
+        updateFarmTimer();
+        renderTransactions(document.getElementById('recentTxList'), (u.transactions || []).slice(0, 4));
+
+        document.getElementById('profileTgBadge').textContent = u.tg_username ? `@${u.tg_username}` : 'Без юзернейма';
+        document.getElementById('profileAvatar').textContent = (u.username || '?').charAt(0).toUpperCase();
+        document.getElementById('profileDisplayName').textContent = u.username;
+        document.getElementById('profileCardSub').textContent = `Карта: ${cardText}`;
+        document.getElementById('profileBalanceSub').textContent = `${Number(u.balance || 0).toLocaleString('ru-RU')} 🪙`;
+        document.getElementById('profileFriendsCount').textContent = `Друзей: ${(u.friends || []).length}`;
+
+        // Requests
+        const reqCard = document.getElementById('requestsCard');
+        const reqList = document.getElementById('friendRequestsList');
+        const pending = u.pending_friends || [];
+        if (!pending.length) {
+          reqCard.style.display = 'none';
+        } else {
+          reqCard.style.display = 'block';
+          document.getElementById('reqCountBadge').textContent = `${pending.length} заяв.`;
+          reqList.innerHTML = pending.map(r => `
+            <div class="list-row">
+              <div>
+                <div class="row-title">${escapeHtml(r.username)}</div>
+                <div class="row-sub">${r.tg_username ? '@' + escapeHtml(r.tg_username) : ''}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-success btn-sm" data-acc-fr="${r.user_id}">Принять</button>
+                <button class="btn btn-danger btn-sm" data-dec-fr="${r.user_id}">Откл.</button>
+              </div>
+            </div>
+          `).join('');
+          reqList.querySelectorAll('[data-acc-fr]').forEach(b => b.addEventListener('click', async () => {
+            try {
+              const res = await apiFetch('/api/friends/respond', { method: 'POST', body: { target_id: Number(b.dataset.accFr), action: 'accept' } });
+              applyServerPayload(res);
+              showToast('Заявка принята');
+            } catch (e) { showToast(e.message); }
+          }));
+          reqList.querySelectorAll('[data-dec-fr]').forEach(b => b.addEventListener('click', async () => {
+            try {
+              const res = await apiFetch('/api/friends/respond', { method: 'POST', body: { target_id: Number(b.dataset.decFr), action: 'decline' } });
+              applyServerPayload(res);
+              showToast('Заявка отклонена');
+            } catch (e) { showToast(e.message); }
+          }));
+        }
+
+        // Friends list
+        const frContainer = document.getElementById('friendsListContainer');
+        const friends = u.friends || [];
+        if (!friends.length) {
+          frContainer.innerHTML = '<div class="row-sub">Список друзей пуст</div>';
+        } else {
+          frContainer.innerHTML = friends.map(f => `
+            <div class="list-row">
+              <div>
+                <div class="row-title">${escapeHtml(f.username)}</div>
+                <div class="row-sub">${f.tg_username ? '@' + escapeHtml(f.tg_username) + ' • ' : ''}<code>${escapeHtml(f.card_number || 'Без карты')}</code></div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-tonal btn-sm" data-pay-fr="${f.user_id}">Перевести</button>
+                <button class="btn btn-soft-danger btn-sm" data-del-fr="${f.user_id}">Удалить</button>
+              </div>
+            </div>
+          `).join('');
+          frContainer.querySelectorAll('[data-pay-fr]').forEach(b => b.addEventListener('click', () => {
+            const fr = friends.find(x => x.user_id === Number(b.dataset.payFr));
+            openTransferSheet(fr ? (fr.card_number || (fr.tg_username ? '@' + fr.tg_username : '')) : '');
+          }));
+          frContainer.querySelectorAll('[data-del-fr]').forEach(b => b.addEventListener('click', async () => {
+            try {
+              const res = await apiFetch('/api/friends/remove', { method: 'POST', body: { target_id: Number(b.dataset.delFr) } });
+              applyServerPayload(res);
+              showToast('Друг удалён');
+            } catch (e) { showToast(e.message); }
+          }));
+        }
+
+        document.getElementById('updatesContent').innerHTML = state.updatesHtml || '<p>Пока нет новостей.</p>';
+
+        const farmSw = document.getElementById('toggleFarmBalance');
+        const showBal = u.show_farm_balance !== 0;
+        farmSw.classList.toggle('on', showBal);
+        farmSw.setAttribute('aria-checked', String(showBal));
+        document.getElementById('settingsCardSub').textContent = cardText;
+        document.getElementById('serverUrlInput').value = state.serverUrl || '';
+
+        const stateChip = document.getElementById('statusStateChip');
+        const pingVal = document.getElementById('statusPingValue');
+        pingVal.textContent = state.pingMs !== null ? `${state.pingMs} мс` : '—';
+        if (state.maintenance) {
+          stateChip.className = 'chip warning';
+          stateChip.textContent = 'Технические работы';
+        } else if (state.pingMs === null) {
+          stateChip.className = 'chip';
+          stateChip.textContent = 'Проверка...';
+        } else if (state.pingMs < 350) {
+          stateChip.className = 'chip success';
+          stateChip.textContent = 'Отличное';
+        } else if (state.pingMs < 750) {
+          stateChip.className = 'chip warning';
+          stateChip.textContent = 'Хорошее';
+        } else {
+          stateChip.className = 'chip danger';
+          stateChip.textContent = 'Плохое';
+        }
+
+        if (state.isAdmin) {
+          const maintSw = document.getElementById('toggleMaintAdmin');
+          maintSw.classList.toggle('on', state.maintenance);
+          maintSw.setAttribute('aria-checked', String(state.maintenance));
+          document.getElementById('admStatsChip').textContent = `Юзеров: ${state.directory.length}`;
+
+          const admList = document.getElementById('admUsersList');
+          admList.innerHTML = state.directory.map(du => `
+            <div class="list-row">
+              <div>
+                <div class="row-title">${escapeHtml(du.username)} ${du.tg_username ? '(@' + escapeHtml(du.tg_username) + ')' : ''}</div>
+                <div class="row-sub">Баланс: ${du.balance} 🪙 ${du.is_banned ? '• БАН БОТА' : ''} ${du.is_bank_banned ? '• БАН БАНКА' : ''}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn ${du.is_bank_banned ? 'btn-soft-success' : 'btn-soft-danger'} btn-sm" data-adm-bank="${du.user_id}">
+                  ${du.is_bank_banned ? 'Разблок' : 'Банк'}
+                </button>
+              </div>
+            </div>
+          `).join('');
+          admList.querySelectorAll('[data-adm-bank]').forEach(b => b.addEventListener('click', async () => {
+            try {
+              const res = await apiFetch('/api/admin/bank_ban', { method: 'POST', body: { target_id: Number(b.dataset.admBank) } });
+              applyServerPayload(res);
+              showToast('Статус банка обновлён');
+            } catch (e) { showToast(e.message); }
+          }));
+        }
+      }
+
+      async function doFarm() {
+        try {
+          const res = await apiFetch('/api/farm', { method: 'POST' });
+          applyServerPayload(res);
+          showToast(`Добыто +${res.reward} FECoins!`);
+        } catch (e) {
+          showToast(e.message);
+        }
+      }
+
+      function openTransferSheet(prefillTarget = '') {
+        if (!state.user) return;
+        const friends = state.user.friends || [];
+        const chipsHtml = friends.map(f =>
+          `<button type="button" class="friend-chip ${prefillTarget === f.card_number ? 'selected' : ''}" data-pick-card="${escapeHtml(f.card_number || '@' + f.tg_username)}">${escapeHtml(f.username)}</button>`
+        ).join('');
+
+        openModal('Перевод FECoins', `
+          <div class="field">
+            <label>Быстрый выбор друга</label>
+            <div class="friend-chips">${chipsHtml || '<span class="row-sub">Нет друзей</span>'}</div>
+          </div>
+          <div class="field">
+            <label>Номер карты или @username</label>
+            <input type="text" id="trTargetInput" class="input" value="${escapeHtml(prefillTarget)}" placeholder="48 29 10 44 88 или @username" />
+          </div>
+          <div class="field">
+            <label>Сумма (доступно ${state.user.balance} 🪙)</label>
+            <input type="number" id="trAmountInput" class="input" min="1" max="${state.user.balance}" placeholder="Например: 250" />
+          </div>
+          <div class="field">
+            <label>Комментарий (необязательно)</label>
+            <input type="text" id="trCommentInput" class="input" maxlength="100" placeholder="Оставьте пустым, если без комментария" />
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-soft-danger" id="btnTrCancel">Отмена</button>
+            <button class="btn btn-success" id="btnTrConfirm">Отправить</button>
+          </div>
+        `, (modal) => {
+          modal.querySelectorAll('[data-pick-card]').forEach(ch => {
+            ch.addEventListener('click', () => {
+              modal.querySelectorAll('[data-pick-card]').forEach(c => c.classList.remove('selected'));
+              ch.classList.add('selected');
+              modal.querySelector('#trTargetInput').value = ch.dataset.pickCard;
+            });
+          });
+          modal.querySelector('#btnTrCancel').addEventListener('click', closeModal);
+          modal.querySelector('#btnTrConfirm').addEventListener('click', async () => {
+            const target = modal.querySelector('#trTargetInput').value.trim();
+            const amount = parseInt(modal.querySelector('#trAmountInput').value, 10);
+            const comment = modal.querySelector('#trCommentInput').value.trim();
+            if (!target || !amount || amount <= 0) return showToast('Заполните получателя и сумму');
+            try {
+              const res = await apiFetch('/api/transfer', { method: 'POST', body: { target, amount, comment } });
+              applyServerPayload(res);
+              closeModal();
+              showToast(`Переведено ${amount} FECoins`);
+            } catch (e) {
+              showToast(e.message);
+            }
+          });
+        });
+      }
+
+      // Event Listeners
+      document.getElementById('btnTgLogin').addEventListener('click', startTelegramLogin);
+      document.getElementById('btnAuthSaveServer').addEventListener('click', () => {
+        const clean = validateHttpsServerUrl(document.getElementById('authServerUrlInput').value);
+        if (clean === null) return;
+        state.serverUrl = clean;
+        saveSession();
+        renderAuthState();
+        showToast('Адрес сервера сохранён');
+      });
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.target));
+      });
+
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+
+      document.getElementById('btnCopyCard').addEventListener('click', () => state.user && copyText(state.user.card_number));
+      document.getElementById('btnFarmAction').addEventListener('click', doFarm);
+      document.getElementById('btnFarmCard').addEventListener('click', doFarm);
+      document.getElementById('btnOpenTransfer').addEventListener('click', () => openTransferSheet());
+
+      document.getElementById('btnOpenHistoryModal').addEventListener('click', () => {
+        if (!state.user) return;
+        openModal('История операций', '<div class="list-stack" id="fullHistoryBox"></div>', (modal) => {
+          renderTransactions(modal.querySelector('#fullHistoryBox'), state.user.transactions || []);
+        });
+      });
+
+      document.getElementById('btnSendFriendReq').addEventListener('click', async () => {
+        const query = document.getElementById('inputAddFriend').value.trim();
+        if (!query) return showToast('Введите @username или имя');
+        try {
+          const res = await apiFetch('/api/friends/request', { method: 'POST', body: { query } });
+          document.getElementById('inputAddFriend').value = '';
+          applyServerPayload(res);
+          showToast('Запрос в друзья отправлен');
+        } catch (e) { showToast(e.message); }
+      });
+
+      document.getElementById('toggleFarmBalance').addEventListener('click', async () => {
+        try {
+          const res = await apiFetch('/api/settings/toggle_farm_balance', { method: 'POST' });
+          applyServerPayload(res);
+        } catch (e) { showToast(e.message); }
+      });
+
+      document.getElementById('btnChangeCard').addEventListener('click', async () => {
+        try {
+          const res = await apiFetch('/api/card/change', { method: 'POST' });
+          applyServerPayload(res);
+          showToast('Выпущен новый номер карты');
+        } catch (e) { showToast(e.message); }
+      });
+
+      document.getElementById('btnOpenRenameModal').addEventListener('click', () => {
+        if (!state.user) return;
+        openModal('Смена имени в боте', `
+          <div class="field">
+            <label>Новое имя (от 3 до 20 символов, раз в 7 дней)</label>
+            <input type="text" id="renameInput" class="input" value="${escapeHtml(state.user.username)}" maxlength="20" />
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-soft-danger" id="btnCancelRename">Отмена</button>
+            <button class="btn btn-success" id="btnConfirmRename">Сохранить</button>
+          </div>
+        `, (modal) => {
+          modal.querySelector('#btnCancelRename').addEventListener('click', closeModal);
+          modal.querySelector('#btnConfirmRename').addEventListener('click', async () => {
+            const username = modal.querySelector('#renameInput').value.trim();
+            if (username.length < 3 || username.length > 20) return showToast('Имя должно быть от 3 до 20 символов');
+            try {
+              const res = await apiFetch('/api/profile/rename', { method: 'POST', body: { username } });
+              applyServerPayload(res);
+              closeModal();
+              showToast(`Имя изменено на ${username}`);
+            } catch (e) { showToast(e.message); }
+          });
+        });
+      });
+
+      document.getElementById('btnRefreshStatus').addEventListener('click', async () => {
+        try {
+          await apiFetch('/api/status');
+          renderAll();
+          showToast(`Пинг обновлён: ${state.pingMs} мс`);
+        } catch (e) { showToast(e.message); }
+      });
+
+      document.querySelectorAll('#themeSegmented .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themeVal));
+      });
+
+      document.getElementById('btnQuickTheme').addEventListener('click', () => {
+        const order = ['dark', 'amoled', 'light'];
+        const next = order[(order.indexOf(state.theme) + 1) % order.length];
+        applyTheme(next);
+      });
+
+      document.getElementById('btnSaveServerUrl').addEventListener('click', () => {
+        const clean = validateHttpsServerUrl(document.getElementById('serverUrlInput').value);
+        if (clean === null) return;
+        state.serverUrl = clean;
+        saveSession();
+        showToast('Адрес сервера сохранён');
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        state.token = '';
+        state.authenticated = false;
+        state.user = null;
+        state.isAdmin = false;
+        saveSession();
+        renderAuthState();
+        showToast('Вы вышли из аккаунта');
+      });
+
+      document.getElementById('toggleMaintAdmin').addEventListener('click', async () => {
+        try {
+          const res = await apiFetch('/api/admin/maintenance', { method: 'POST' });
+          applyServerPayload(res);
+          showToast(state.maintenance ? 'Техработы ВКЛ' : 'Техработы ВЫКЛ');
+        } catch (e) { showToast(e.message); }
+      });
+
+      document.getElementById('btnAdmGiveSelf').addEventListener('click', () => {
+        openModal('Выдать себе FECoins', `
+          <div class="field">
+            <label>Сумма</label>
+            <input type="number" id="admGiveAmt" class="input" min="1" placeholder="1000" />
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-soft-danger" id="btnCancelAdmGive">Отмена</button>
+            <button class="btn btn-success" id="btnConfirmAdmGive">Начислить</button>
+          </div>
+        `, (modal) => {
+          modal.querySelector('#btnCancelAdmGive').addEventListener('click', closeModal);
+          modal.querySelector('#btnConfirmAdmGive').addEventListener('click', async () => {
+            const amount = parseInt(modal.querySelector('#admGiveAmt').value, 10);
+            if (!amount || amount <= 0) return showToast('Введите сумму');
+            try {
+              const res = await apiFetch('/api/admin/give_self', { method: 'POST', body: { amount } });
+              applyServerPayload(res);
+              closeModal();
+              showToast(`Начислено +${amount} FECoins`);
+            } catch (e) { showToast(e.message); }
+          });
+        });
+      });
+
+      document.getElementById('btnAdmTakeCoins').addEventListener('click', () => {
+        const opts = state.directory.map(u => `<option value="${u.user_id}">${escapeHtml(u.username)} (${u.balance} 🪙)</option>`).join('');
+        openModal('Списать коины', `
+          <div class="field">
+            <label>Пользователь</label>
+            <select id="admTakeUser" class="select">${opts}</select>
+          </div>
+          <div class="field">
+            <label>Сумма списания</label>
+            <input type="number" id="admTakeAmt" class="input" min="1" placeholder="100" />
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-tonal" id="btnCancelAdmTake">Отмена</button>
+            <button class="btn btn-danger" id="btnConfirmAdmTake">Списать</button>
+          </div>
+        `, (modal) => {
+          modal.querySelector('#btnCancelAdmTake').addEventListener('click', closeModal);
+          modal.querySelector('#btnConfirmAdmTake').addEventListener('click', async () => {
+            const target_id = Number(modal.querySelector('#admTakeUser').value);
+            const amount = parseInt(modal.querySelector('#admTakeAmt').value, 10);
+            if (!target_id || !amount || amount <= 0) return showToast('Проверьте данные');
+            try {
+              const res = await apiFetch('/api/admin/take_coins', { method: 'POST', body: { target_id, amount } });
+              applyServerPayload(res);
+              closeModal();
+              showToast(`Списано ${amount} 🪙`);
+            } catch (e) { showToast(e.message); }
+          });
+        });
+      });
+
+      document.getElementById('btnAdmEditUpdates').addEventListener('click', () => {
+        openModal('Редактировать Новости', `
+          <div class="field">
+            <label>HTML или текст сообщения</label>
+            <textarea id="admUpdText" class="textarea">${escapeHtml(state.updatesHtml)}</textarea>
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-soft-danger" id="btnCancelUpd">Отмена</button>
+            <button class="btn btn-success" id="btnSaveUpd">Сохранить</button>
+          </div>
+        `, (modal) => {
+          modal.querySelector('#btnCancelUpd').addEventListener('click', closeModal);
+          modal.querySelector('#btnSaveUpd').addEventListener('click', async () => {
+            const updatesHtml = modal.querySelector('#admUpdText').value;
+            try {
+              const res = await apiFetch('/api/admin/updates', { method: 'POST', body: { updatesHtml } });
+              applyServerPayload(res);
+              closeModal();
+              showToast('Центр обновлений обновлён');
+            } catch (e) { showToast(e.message); }
+          });
+        });
+      });
+
+      document.getElementById('btnAdmBroadcast').addEventListener('click', () => {
+        openModal('Рассылка', `
+          <div class="field">
+            <label>Куда отправить</label>
+            <select id="admMailTarget" class="select">
+              <option value="chat">Только в чат сообщества</option>
+              <option value="pm">Только участникам в ЛС</option>
+              <option value="both">Везде (Чат + ЛС)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Текст рассылки</label>
+            <textarea id="admMailText" class="textarea" placeholder="Введите текст..."></textarea>
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-soft-danger" id="btnCancelMail">Отмена</button>
+            <button class="btn btn-success" id="btnSendMail">Отправить</button>
+          </div>
+        `, (modal) => {
+          modal.querySelector('#btnCancelMail').addEventListener('click', closeModal);
+          modal.querySelector('#btnSendMail').addEventListener('click', async () => {
+            const mode = modal.querySelector('#admMailTarget').value;
+            const text = modal.querySelector('#admMailText').value.trim();
+            if (!text) return showToast('Введите текст');
+            try {
+              await apiFetch('/api/admin/broadcast', { method: 'POST', body: { mode, text } });
+              closeModal();
+              showToast('Рассылка отправлена');
+            } catch (e) { showToast(e.message); }
+          });
+        });
+      });
+
+      applyTheme(state.theme || 'dark');
+      tryInitialAuth();
+    })();
+  </script>
+</body>
+</html>
